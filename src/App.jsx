@@ -17,12 +17,30 @@ const TOPICS = [
   },
   {
     id: 'linear-regression',
-    ep: 4,
+    ep: 2,
     title: 'Linear Regression',
     subtitle: 'Predicting with y = mx + b',
     icon: '📈',
     gradient: ['#3b82f6', '#06b6d4'],
-    status: 'coming',
+    status: 'live',
+  },
+  {
+    id: 'overfitting',
+    ep: 3,
+    title: 'Overfitting vs Underfitting',
+    subtitle: 'The "Ratta Maar" Problem',
+    icon: '📚',
+    gradient: ['#ef4444', '#f59e0b'],
+    status: 'live',
+  },
+  {
+    id: 'vector-less-rag',
+    ep: 4,
+    title: 'PageIndex RAG',
+    subtitle: 'Vectorless Tree Search',
+    icon: '🌳',
+    gradient: ['#ec4899', '#8b5cf6'],
+    status: 'live',
   },
   {
     id: 'decision-trees',
@@ -113,6 +131,38 @@ const RL_EXAMPLES = [
   { icon: '🎮', title: 'Game AI (AlphaGo)', desc: 'Win game = +100 points, lose = -100', color: '#06b6d4', type: 'Gaming' },
   { icon: '🚗', title: 'Self-Driving Car', desc: 'Safe driving = reward, crash = penalty', color: '#ec4899', type: 'Simulation' },
   { icon: '📺', title: 'Recommendation System', desc: 'User clicked = reward, skipped = loss', color: '#f59e0b', type: 'Interactive' },
+]
+
+/* ══════════════════════════════════════════════════════
+   LINEAR VS LOGISTIC REGRESSION — CONTENT DATA
+   ══════════════════════════════════════════════════════ */
+const LIN_LOG_SECTIONS = [
+  { id: 'overview', label: 'Overview', icon: '🎯' },
+  { id: 'linear', label: 'Linear', icon: '📈' },
+  { id: 'logistic', label: 'Logistic', icon: '📉' },
+  { id: 'comparison', label: 'Compare', icon: '⚖️' },
+]
+
+const LINEAR_EXAMPLES = [
+  { icon: '🏠', title: 'House Pricing', desc: 'Predict exact price (₹)', color: '#3b82f6', type: 'Continuous' },
+  { icon: '🌡️', title: 'Weather', desc: 'Predict exact temp (°C)', color: '#8b5cf6', type: 'Continuous' },
+  { icon: '📈', title: 'Stock Forecast', desc: 'Predict future price', color: '#10b981', type: 'Continuous' },
+  { icon: '🚗', title: 'Car Mileage', desc: 'Predict exact km/l', color: '#f59e0b', type: 'Continuous' },
+]
+
+const LOGISTIC_EXAMPLES = [
+  { icon: '📧', title: 'Spam Filter', desc: 'Spam (1) or Safe (0)', color: '#ef4444', type: 'Category' },
+  { icon: '🏥', title: 'Medical Diagnosis', desc: 'Sick (1) or Healthy (0)', color: '#ec4899', type: 'Category' },
+  { icon: '💳', title: 'Fraud Detection', desc: 'Fraud (1) or Legit (0)', color: '#06b6d4', type: 'Category' },
+  { icon: '🌧️', title: 'Rain Predictor', desc: 'Yes Rain (1) or No (0)', color: '#f59e0b', type: 'Category' },
+]
+
+const LIN_LOG_COMPARISON = [
+  { aspect: 'Goal', lin: 'Predict a Number', log: 'Predict a Category (Yes/No)' },
+  { aspect: 'Question', lin: '"Kitna?" (How much?)', log: '"Kounsa?" (Which one?)' },
+  { aspect: 'Output Type', lin: 'Continuous (e.g., ₹50k, 22°C)', log: 'Discrete (e.g., 0 or 1)' },
+  { aspect: 'Graph Shape', lin: 'Straight Line (/)', log: 'S-Curve (Sigmoid)' },
+  { aspect: 'Equation Tool', lin: 'Real numbers (-∞ to +∞)', log: 'Probabilities (0 to 1)' },
 ]
 
 /* ══════════════════════════════════════════════════════
@@ -339,23 +389,28 @@ function CatDogViz() {
 }
 
 /* ══════════════════════════════════════════════════════
-   TOPIC VIEW — Supervised vs Unsupervised
+   TOPIC VIEW
    ══════════════════════════════════════════════════════ */
 function TopicView({ topicId, onBack }) {
   const [section, setSection] = useState('overview')
   const [clustered, setClustered] = useState(false)
+
+  const topic = TOPICS.find(t => t.id === topicId)
 
   return (
     <div className="topic-view">
       <div className="tv-topbar">
         <button className="tv-back" onClick={onBack}>← Back to Dashboard</button>
         <div className="tv-title-row">
-          <span className="tv-ep">EP 01</span>
-          <h1 className="tv-title">Machine Learning: 4 Types Explained</h1>
+          <span className="tv-ep">EP {String(topic?.ep).padStart(2, '0')}</span>
+          <h1 className="tv-title">{topic?.title}</h1>
         </div>
       </div>
 
-      <SupervisedUnsupervisedSection section={section} setSection={setSection} clustered={clustered} setClustered={setClustered} />
+      {topicId === 'ml-types' && <SupervisedUnsupervisedSection section={section} setSection={setSection} clustered={clustered} setClustered={setClustered} />}
+      {topicId === 'linear-regression' && <LinearLogisticSection section={section} setSection={setSection} />}
+      {topicId === 'overfitting' && <OverUnderFitSection section={section} setSection={setSection} />}
+      {topicId === 'vector-less-rag' && <VectorLessRagSection section={section} setSection={setSection} />}
     </div>
   )
 }
@@ -472,7 +527,8 @@ function SupervisedUnsupervisedSection({ section, setSection, clustered, setClus
                 👨‍🏫 Supervised Learning Pipeline
               </motion.h3>
               <motion.p className="section-desc" {...cardAnim(0.05)}>
-                The model trains on labeled data — every input comes with a correct answer. It learns the mapping and can predict outputs for new, unseen data.
+                The model trains- [x] Build the `RagSimulator` UI (Query Input, Path A VS Path B visualization)
+- [x] Add state logic to toggle between Vector Search (Semantics/Hallucination) and PageIndex (Tree Search) for new, unseen data.
               </motion.p>
 
               <div className="pipeline-3d">
@@ -785,6 +841,404 @@ while training:
   )
 }
 
+/* ══════════════════════════════════════════════════════
+   VISUALIZATIONS FOR LINEAR & LOGISTIC
+   ══════════════════════════════════════════════════════ */
+function LinearMileageSim() {
+  const [weight, setWeight] = useState(3000)
+  const [hp, setHp] = useState(150)
+  const [aero, setAero] = useState(5) // 1-10 (Boxy to Sleek)
+  const [hybrid, setHybrid] = useState(false)
+  
+  const [isDriving, setIsDriving] = useState(false)
+  const [mpgResult, setMpgResult] = useState(null)
+
+  // MPG = Baseline - (Weight * 0.005) - (HP * 0.05) + (Aero * 1.5) + (Hybrid * 15)
+  const predictedMpg = Math.max(0, Math.round(45 - (0.005 * weight) - (0.05 * hp) + (aero * 1.5) + (hybrid ? 15 : 0)))
+
+  // Visual interpolations for the car
+  const carWidth = 140 + ((weight - 2000) / 3000) * 80;
+  const carSpoil = hp > 250;
+  const hpRed = Math.min(255, 50 + hp);
+  
+  // Aero rounding logic (Boxy -> Sleek)
+  const baseCurve = 10;
+  const frontCurve = baseCurve + (aero * 3); // More sleek as aero increases
+  const borderRadiusStyle = `${baseCurve}px ${frontCurve}px 5px 5px`;
+
+  const handleDrive = () => {
+    setIsDriving(true)
+    setMpgResult(null)
+    setTimeout(() => {
+      setMpgResult(predictedMpg)
+      setIsDriving(false)
+    }, 2500)
+  }
+
+  return (
+    <div className="gamified-sim">
+      <div className="gs-header lin">
+        <div className="gs-icon">🏎️</div>
+        <h3>Car Mileage Predictor</h3>
+      </div>
+      
+      <div className="hs-body car-sim">
+        <div className="hs-controls tr-controls" style={{flex: '0 0 280px'}}>
+          <div className="hs-group">
+            <label>Weight: {weight} lbs</label>
+            <input type="range" min="2000" max="5000" step="100" value={weight} onChange={e => setWeight(Number(e.target.value))} className="gs-slider lin" disabled={isDriving} />
+          </div>
+          
+          <div className="hs-group">
+            <label>Horsepower: {hp} hp</label>
+            <input type="range" min="100" max="400" step="10" value={hp} onChange={e => setHp(Number(e.target.value))} className="gs-slider lin" disabled={isDriving} />
+          </div>
+
+          <div className="hs-group">
+            <label>Aerodynamics: {aero}/10 {aero > 7 ? 'Sleek 🌬️' : aero < 4 ? 'Boxy 📦' : ''}</label>
+            <input type="range" min="1" max="10" step="1" value={aero} onChange={e => setAero(Number(e.target.value))} className="gs-slider lin" disabled={isDriving} />
+          </div>
+
+          <div className="hs-group">
+            <label style={{display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer'}}>
+              <input type="checkbox" checked={hybrid} onChange={e => setHybrid(e.target.checked)} disabled={isDriving} style={{width: 'auto', accentColor: '#3b82f6'}}/>
+              Hybrid Electric Assist ⚡
+            </label>
+          </div>
+          
+          <button className={`hs-btn car-btn ${isDriving ? 'loading' : ''}`} onClick={handleDrive} disabled={isDriving}>
+            {isDriving ? 'Test Driving...' : 'Start Test Drive'}
+          </button>
+        </div>
+
+        <div className="hs-display car-display">
+          <div className="cd-environment" style={{ opacity: isDriving ? 1 : 0.8 }}>
+            <div className={`cd-road ${isDriving ? 'moving' : ''}`} />
+            
+            <motion.div className={`cd-car ${isDriving ? 'driving' : ''}`} style={{ width: carWidth }}>
+              {hybrid && <motion.div className="cdc-aura" initial={{opacity: 0.5}} animate={{opacity: 1}} transition={{repeat: Infinity, duration: 1, direction: 'alternate'}} />}
+              <div className="cdc-body" style={{ background: `linear-gradient(to bottom, rgb(${hpRed}, 50, 50), #991b1b)`, borderRadius: borderRadiusStyle }}>
+                {carSpoil && <div className="cdc-spoiler" />}
+                <div className="cdc-window top" style={{ borderTopRightRadius: aero > 5 ? '25px' : '5px' }} />
+                <div className="cdc-window mid" />
+              </div>
+              <div className="cdc-wheels">
+                <div className={`cdc-wheel ${isDriving ? 'spinning' : ''}`} />
+                <div className={`cdc-wheel ${isDriving ? 'spinning' : ''}`} />
+              </div>
+            </motion.div>
+          </div>
+
+          <div className="cd-hud">
+            <div className={`cdh-gauge ${hybrid ? 'hybrid' : ''}`}>
+              <div className="cdh-label">{hybrid ? 'BATTERY' : 'FUEL'}</div>
+              <div className="cdh-bar">
+                <motion.div 
+                  className="cdh-fill" 
+                  initial={{ height: '100%' }}
+                  animate={{ height: isDriving ? '20%' : '100%' }}
+                  transition={{ duration: 2.5, ease: "linear" }}
+                />
+              </div>
+            </div>
+
+            <AnimatePresence>
+              {mpgResult !== null && !isDriving && (
+                <motion.div 
+                  className="cdh-result"
+                  initial={{ opacity: 0, scale: 0.5, x: 50 }} animate={{ opacity: 1, scale: 1, x: 0 }}
+                  transition={{ type: "spring", bounce: 0.5 }}
+                >
+                  <div className="cdhr-val">{mpgResult}</div>
+                  <div className="cdhr-lbl">MPG</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LogisticSpamSim() {
+  const EMAILS = [
+    { id: 1, sender: "Mom", subject: "Family dinner", body: "Hi honey, are you coming over for dinner this Sunday? Love, Mom", spamWords: 0 },
+    { id: 2, sender: "Boss", subject: "Q3 Report", body: "Please send the Q3 financial report by EOD. Thanks.", spamWords: 0 },
+    { id: 3, sender: "Unknown", subject: "URGENT: Win a Free iPhone!!!", body: "Click here to WIN a FREE iPhone right now! 100% Guaranteed Cash Prize! Claim your reward today!", spamWords: 6 },
+    { id: 4, sender: "Pharmacy", subject: "Cheap Meds Discount", body: "Buy cheap meds online! Free shipping, huge discount, buy now!", spamWords: 4 }
+  ]
+  const [selectedId, setSelectedId] = useState(1)
+  const currentEmail = EMAILS.find(e => e.id === selectedId)
+  
+  const [scanning, setScanning] = useState(false)
+  const [result, setResult] = useState(null)
+
+  const handleScan = () => {
+    setScanning(true)
+    setResult(null)
+    setTimeout(() => {
+      // Sigmoid: 1 / (1 + e^-x), shift center to 2.5 spam words
+      const xExp = (currentEmail.spamWords - 2.5) * 2; 
+      const prob = 1 / (1 + Math.exp(-xExp))
+      setResult({ prob: (prob * 100).toFixed(1), isSpam: prob > 0.5 })
+      setScanning(false)
+    }, 2000)
+  }
+
+  return (
+    <div className="gamified-sim">
+      <div className="gs-header log">
+        <div className="gs-icon">📧</div>
+        <h3>Email Spam Scanner</h3>
+      </div>
+      
+      <div className="ss-body">
+        <div className="ss-inbox">
+          <div className="ss-inbox-title">Select Email to Scan:</div>
+          {EMAILS.map(e => (
+            <div key={e.id} className={`ss-email-item ${selectedId === e.id ? 'active' : ''}`} onClick={() => {if(!scanning) {setSelectedId(e.id); setResult(null)}}}>
+              <strong>{e.sender}</strong>
+              <span>{e.subject}</span>
+            </div>
+          ))}
+          <button className={`ss-btn ${scanning ? 'loading' : ''}`} onClick={handleScan} disabled={scanning}>
+            {scanning ? 'Scanning...' : 'Scan with AI'}
+          </button>
+        </div>
+
+        <div className="ss-display">
+          <div className="ss-email-view">
+            <div className="sse-header">
+              <div>From: {currentEmail.sender}</div>
+              <strong>{currentEmail.subject}</strong>
+            </div>
+            <div className="sse-body">{currentEmail.body}</div>
+            
+            <AnimatePresence>
+              {scanning && (
+                <motion.div 
+                  className="ss-laser"
+                  initial={{ top: '0%' }} animate={{ top: '100%' }}
+                  transition={{ duration: 1.8, ease: "linear", repeat: Infinity }}
+                />
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {result && (
+                <motion.div 
+                  className={`ss-stamp ${result.isSpam ? 'spam' : 'safe'}`}
+                  initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", bounce: 0.6 }}
+                >
+                  {result.isSpam ? 'SPAM' : 'SAFE'}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className="ss-gauge-container">
+            <div className="ssg-title">Spam Probability</div>
+            <div className="ssg-bar">
+              <div className="ssg-fill" style={{ height: result ? `${result.prob}%` : '0%', background: result?.isSpam ? '#ef4444' : '#10b981' }} />
+              <div className="ssg-threshold" />
+            </div>
+            <div className="ssg-value">{result ? `${result.prob}%` : '??%'}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LinearExplanation() {
+  return (
+    <motion.div className="model-explanation lin" initial={{opacity:0, y: 10}} animate={{opacity:1, y: 0}} transition={{delay: 0.2}}>
+      <div className="me-header">
+        <span className="me-icon">🧠</span> How Multivariable Linear Regression Works
+      </div>
+      <div className="me-body">
+        <p>A Linear Regression model learns exactly how each feature (Weight, HP, Aero, Hybrid) moves the final predicted number (MPG) up or down.</p>
+        <div className="formula-box" style={{fontSize: '16px'}}>
+          <code>y = <span className="hl-b">b</span> - <span className="hl-m">w₁</span>x₁ - <span className="hl-m">w₂</span>x₂ + <span className="hl-m" style={{color:'#10b981'}}>w₃</span>x₃ + <span className="hl-m" style={{color:'#3b82f6'}}>w₄</span>x₄</code>
+        </div>
+        <ul className="me-list">
+          <li><strong>y</strong>: The continuous predicted output (MPG)</li>
+          <li><strong>x₁, x₂, x₃, x₄</strong>: The input features (Weight, HP, Aero, Hybrid)</li>
+          <li><strong className="hl-m">w (Weights)</strong>: The model's learned rules. e.g. "For every 100 lbs of weight, mpg drops by 0.5".</li>
+          <li><strong className="hl-b">b (Bias)</strong>: The baseline starting prediction.</li>
+        </ul>
+        <p className="me-note"><strong>The Equation:</strong> When you hit Test Drive, the machine physically runs <code>MPG = 45 - (Weight*0.005) - (HP*0.05) + (Aero*1.5) + (Hybrid*15)</code> to output the final prediction!</p>
+      </div>
+    </motion.div>
+  )
+}
+
+function LogisticExplanation() {
+  return (
+    <motion.div className="model-explanation log" initial={{opacity:0, y: 10}} animate={{opacity:1, y: 0}} transition={{delay: 0.2}}>
+      <div className="me-header">
+        <span className="me-icon">🧠</span> How Logistic Regression Works
+      </div>
+      <div className="me-body">
+        <p>Instead of outputting any random number, Logistic Regression <em>squeezes</em> the linear math into a probability between 0 and 1 using the <strong>Sigmoid Function</strong>.</p>
+        <div className="formula-box">
+          <code>P = 1 / (1 + e<sup>-z</sup>)</code>
+        </div>
+        <ul className="me-list">
+          <li><strong>P</strong>: Probability (0% to 100%)</li>
+          <li><strong>z</strong>: The underlying linear equation (<code style={{color: '#3b82f6'}}>mx + b</code>)</li>
+          <li><strong>e</strong>: Euler's number (a mathematical constant)</li>
+        </ul>
+        <p className="me-note"><strong>Decision Boundary:</strong> If the probability <em>P</em> crosses 0.5 (50%), we classify it as Category 1 (e.g., SPAM). Otherwise, it stays Category 0 (e.g., SAFE).</p>
+      </div>
+    </motion.div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   LINEAR VS LOGISTIC SECTION
+   ══════════════════════════════════════════════════════ */
+function LinearLogisticSection({ section, setSection }) {
+  return (
+    <div className="tv-content">
+      <div className="tv-tabs">
+        {LIN_LOG_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            className={`tv-tab ${section === s.id ? 'active' : ''}`}
+            onClick={() => setSection(s.id)}
+          >
+            <span className="tv-tab-icon">{s.icon}</span>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="tv-content-inner">
+        <AnimatePresence mode="wait">
+          {section === 'overview' && (
+            <motion.div key="overview" className="tv-section" {...fadeInOut}>
+              <div className="overview-hero">
+                <motion.div className="oh-card sup" {...cardAnim(0)}>
+                  <div className="oh-glow sup" style={{background: 'radial-gradient(circle at top right, rgba(59,130,246,0.3) 0%, transparent 70%)'}} />
+                  <div className="oh-icon">📈</div>
+                  <h2>Linear Regression</h2>
+                  <p>Predicts a <strong>Continuous Number</strong> (Quantity). e.g., How much?</p>
+                  <div className="oh-tags">
+                    <span className="oh-tag">Outputs a Value</span>
+                  </div>
+                </motion.div>
+
+                <div className="oh-vs">
+                  <div className="oh-vs-line" />
+                  <span>VS</span>
+                  <div className="oh-vs-line" />
+                </div>
+
+                <motion.div className="oh-card unsup" {...cardAnim(0.15)}>
+                  <div className="oh-glow unsup" style={{background: 'radial-gradient(circle at top right, rgba(236,72,153,0.3) 0%, transparent 70%)'}} />
+                  <div className="oh-icon">📉</div>
+                  <h2>Logistic Regression</h2>
+                  <p>Predicts a <strong>Category</strong> (Probability). e.g., Which one?</p>
+                  <div className="oh-tags">
+                    <span className="oh-tag">Outputs a Class</span>
+                  </div>
+                </motion.div>
+              </div>
+
+              <motion.div className="insight-box" {...cardAnim(0.3)}>
+                <div className="ib-icon">💡</div>
+                <div>
+                  <strong>The core difference:</strong> Are you trying to find an exact number price (Linear) or deciding between two options like Spam/Not Spam (Logistic)?
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {section === 'linear' && (
+            <motion.div key="linear" className="tv-section" {...fadeInOut}>
+              <motion.h3 className="section-heading" style={{color: '#3b82f6'}} {...cardAnim(0)}>
+                📈 Linear Regression: "Kitna?"
+              </motion.h3>
+              <motion.p className="section-desc" {...cardAnim(0.05)}>
+                Draws a straight line through data points to predict exact numerical values.
+              </motion.p>
+              
+              <motion.div className="demo-section" {...cardAnim(0.1)}>
+                <h3 className="ds-title">🏎️ Car Mileage Predictor</h3>
+                <LinearMileageSim />
+                <LinearExplanation />
+              </motion.div>
+
+              <motion.h4 className="sub-heading" {...cardAnim(0.2)}>Real-World Examples</motion.h4>
+              <div className="examples-grid">
+                {LINEAR_EXAMPLES.map((item, i) => (
+                  <ExampleCard key={i} item={item} index={i} />
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {section === 'logistic' && (
+            <motion.div key="logistic" className="tv-section" {...fadeInOut}>
+              <motion.h3 className="section-heading" style={{color: '#ec4899'}} {...cardAnim(0)}>
+                📉 Logistic Regression: "Kounsa?"
+              </motion.h3>
+              <motion.p className="section-desc" {...cardAnim(0.05)}>
+                Uses an S-shaped curve (Sigmoid) to squeeze outcomes into probabilities between 0 and 1.
+              </motion.p>
+              
+              <motion.div className="demo-section" {...cardAnim(0.1)}>
+                <h3 className="ds-title">📧 Secure-Inbox Simulation</h3>
+                <LogisticSpamSim />
+                <LogisticExplanation />
+              </motion.div>
+
+              <motion.h4 className="sub-heading" {...cardAnim(0.2)}>Real-World Examples</motion.h4>
+              <div className="examples-grid">
+                {LOGISTIC_EXAMPLES.map((item, i) => (
+                  <ExampleCard key={i} item={item} index={i} />
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {section === 'comparison' && (
+            <motion.div key="comparison" className="tv-section" {...fadeInOut}>
+              <motion.h3 className="section-heading compare" {...cardAnim(0)}>
+                ⚖️ Head-to-Head Comparison
+              </motion.h3>
+
+              <div className="compare-table">
+                <div className="cmp-header">
+                  <div className="cmp-cell cmp-aspect" />
+                  <div className="cmp-cell cmp-sup" style={{color: '#3b82f6'}}>📈 Linear</div>
+                  <div className="cmp-cell cmp-unsup" style={{color: '#ec4899'}}>📉 Logistic</div>
+                </div>
+                {LIN_LOG_COMPARISON.map((row, i) => (
+                  <motion.div
+                    key={i}
+                    className={`cmp-row ${i % 2 === 0 ? 'even' : ''}`}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.08, type: 'spring', damping: 18 }}
+                  >
+                    <div className="cmp-cell cmp-aspect">{row.aspect}</div>
+                    <div className="cmp-cell cmp-sup">{row.lin}</div>
+                    <div className="cmp-cell cmp-unsup">{row.log}</div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
 /* ── animation helpers ── */
 const fadeInOut = {
   initial: { opacity: 0, y: 12 },
@@ -906,6 +1360,426 @@ export default function App() {
           )}
         </AnimatePresence>
       </main>
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   VECTOR-LESS RAG SECTION
+   ══════════════════════════════════════════════════════ */
+function VectorLessRagSection({ section, setSection }) {
+  const RAG_SECTIONS = [
+    { id: 'overview', label: 'Overview', icon: '🎯' },
+    { id: 'simulation', label: 'RAG Simulator', icon: '🌳' },
+  ]
+  return (
+    <div className="tv-content">
+      <div className="tv-tabs">
+        {RAG_SECTIONS.map(s => (
+          <button
+            key={s.id}
+            className={`tv-tab ${section === s.id ? 'active' : ''}`}
+            onClick={() => setSection(s.id)}
+          >
+            <span className="tv-tab-icon">{s.icon}</span> {s.label}
+          </button>
+        ))}
+      </div>
+      
+      <div className="tv-content-inner">
+        <AnimatePresence mode="wait">
+          {section === 'overview' && (
+            <motion.div key="ov" className="tv-section" {...fadeInOut}>
+              <motion.div className="insight-box" style={{marginBottom: '20px'}} {...cardAnim(0)}>
+                <div className="ib-icon">📖</div>
+                <div>
+                  <strong style={{fontSize: '16px', display: 'block', marginBottom: '8px', color: '#fff'}}>Theory: What is RAG? (Retrieval-Augmented Generation)</strong>
+                  AI models only know their past training data. <strong>RAG</strong> is the technique of giving the AI a private database to search through so it can read facts before generating an answer. But <em>how</em> it searches changes everything.
+                </div>
+              </motion.div>
+
+              <div className="overview-hero">
+                <motion.div className="oh-card" style={{borderColor: '#94a3b8'}} {...cardAnim(0.1)}>
+                  <div className="oh-icon">🧠</div>
+                  <h2 style={{color: '#94a3b8'}}>1. LLM Only (No RAG)</h2>
+                  <p>Answers straight from pre-trained memory. Great for general knowledge, but often <strong>hallucinates</strong> when asked about private corporate data or recent events.</p>
+                </motion.div>
+
+                <motion.div className="oh-card" style={{borderColor: '#3b82f6'}} {...cardAnim(0.2)}>
+                  <div className="oh-icon">🔍</div>
+                  <h2 style={{color: '#3b82f6'}}>2. Vector RAG (Chunks)</h2>
+                  <p>Chops documents into small text 'chunks' (e.g., Fixed-size, Overlapping, Semantic) and searches by <strong>semantic similarity</strong>. Often grabs the wrong chunk if words sound similar but contexts don't match.</p>
+                </motion.div>
+                
+                <motion.div className="oh-card" style={{borderColor: '#10b981', transform: 'scale(1.05)', zIndex: 10}} {...cardAnim(0.3)}>
+                  <div className="oh-icon">🌳</div>
+                  <h2 style={{color: '#10b981'}}>3. PageIndex (Tree Search)</h2>
+                  <p>Builds a <strong>Hierarchical Tree Index</strong> (Table of Contents). The LLM actively reasons through the tree structure to find the precise 100% factual context.</p>
+                </motion.div>
+              </div>
+
+              <motion.div className="insight-box" {...cardAnim(0.4)} style={{marginTop: '20px'}}>
+                <div className="ib-icon">💡</div>
+                <div>
+                  <strong>The RAG Evolution:</strong> Instead of relying on "vibes" (Vectors/Chunks), VectifyAI's <strong>PageIndex</strong> turns documents into a Table-of-Contents tree, allowing the LLM to dynamically search and reason without losing the big picture.
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+          {section === 'simulation' && (
+            <motion.div key="sim" className="tv-section" {...fadeInOut}>
+              <RagSimulator />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+function RagSimulator() {
+  const [queryObj, setQueryObj] = useState({ q: 'What was Q3 Revenue in the 2023 Acme Report?', ans: '' })
+  const [searchType, setSearchType] = useState('vector') // 'vector' or 'graph'
+  const [isSearching, setIsSearching] = useState(false)
+  const [dbResult, setDbResult] = useState(null)
+
+  const handleSearch = () => {
+    setIsSearching(true)
+    setDbResult(null)
+    setQueryObj(prev => ({...prev, ans: ''}))
+    
+    // Simulate DB latency
+    setTimeout(() => {
+      if (searchType === 'vector') {
+        setDbResult({
+          type: 'Vector Embedding (Cosine)',
+          chunk: '"...we are thrilled with the Q3 Revenue for the 2022 Acme subdivision, which hit $5M..."',
+          match: 'Semantic Match: 92%',
+          color: '#3b82f6',
+          icon: '🔍',
+          issue: 'Wrong Year/Subdivision retrieved due to similar wording.'
+        })
+        
+        // Simulate LLM latency
+        setTimeout(() => {
+          setQueryObj(prev => ({...prev, ans: 'Based on the context, the Q3 Revenue was $5M.'}))
+          setIsSearching(false)
+        }, 1200)
+
+      } else {
+        setDbResult({
+          type: 'PageIndex (Tree Reasoning)',
+          chunk: '[2023 Report] ➡️ [Financials] ➡️ [Q3] ➡️ "Revenue: $150M"',
+          match: 'Logical Tree Navigation',
+          color: '#10b981',
+          icon: '🌳',
+          issue: 'Maintained global structure, found exact 2023 global metric.'
+        })
+        
+        setTimeout(() => {
+          setQueryObj(prev => ({...prev, ans: 'The Q3 Revenue in the 2023 Acme Report is $150M.'}))
+          setIsSearching(false)
+        }, 1200)
+      }
+    }, 1500)
+  }
+
+  return (
+    <div className="gamified-sim rag-sim">
+      <div className="rs-header">
+        <div className="rs-controls">
+          <button className={`rs-toggle ${searchType === 'vector' ? 'active v' : ''}`} onClick={() => setSearchType('vector')} disabled={isSearching}>
+            🔍 Vector (Chunks)
+          </button>
+          <button className={`rs-toggle ${searchType === 'graph' ? 'active g' : ''}`} onClick={() => setSearchType('graph')} disabled={isSearching}>
+            🌳 PageIndex (Tree Search)
+          </button>
+        </div>
+      </div>
+
+      <div className="rs-body">
+        
+        {/* User Stage */}
+        <div className="rs-stage user-stage">
+          <div className="stage-title">1. User Prompt</div>
+          <div className="chat-bubble user">
+             User: "{queryObj.q}"
+          </div>
+          <button className={`hs-btn ${isSearching ? 'loading' : ''}`} style={{marginTop: '15px'}} onClick={handleSearch} disabled={isSearching}>
+            {isSearching ? 'Retrieving Context...' : 'Run Query'}
+          </button>
+        </div>
+
+        <div className="rs-arrows">
+          <div className={`rs-flow-line ${isSearching ? 'flowing' : ''}`} style={{borderColor: searchType === 'vector' ? '#3b82f6' : '#10b981'}} />
+        </div>
+
+        {/* Database Retrieval Stage */}
+        <div className="rs-stage db-stage">
+          <div className="stage-title">2. Retrieval (RAG)</div>
+          
+          <div className="db-visual-container">
+            {searchType === 'vector' ? (
+              <div className="vector-pool">
+                 {[...Array(12)].map((_, i) => (
+                   <motion.div 
+                     key={`vp-${i}`}
+                     className={`v-chunk ${isSearching && i === 7 ? 'target' : ''}`}
+                     animate={{ y: [0, Math.random()*10 - 5, 0], x: [0, Math.random()*10 - 5, 0] }}
+                     transition={{ repeat: Infinity, duration: 2 + Math.random()*2 }}
+                   />
+                 ))}
+                 {isSearching && (
+                   <motion.div className="v-scanner"
+                     initial={{ top: 0, opacity: 0 }}
+                     animate={{ top: '100%', opacity: [0, 1, 1, 0] }}
+                     transition={{ duration: 1.5 }}
+                   />
+                 )}
+              </div>
+            ) : (
+              <div className="tree-index">
+                <div className={`t-node root ${isSearching ? 'active' : ''}`}>Document</div>
+                <div className="t-branches-level-1">
+                  <div className="t-edge left" />
+                  <div className={`t-edge center ${isSearching ? 'active' : ''}`} />
+                  <div className="t-edge right" />
+                </div>
+                <div className="t-row">
+                  <div className="t-node">Intro</div>
+                  <div className={`t-node ${isSearching ? 'active' : ''}`}>Finance</div>
+                  <div className="t-node">Legal</div>
+                </div>
+                <div className="t-branches-level-2">
+                  <div className={`t-edge center ${isSearching ? 'active' : ''}`} />
+                </div>
+                <div className="t-row">
+                  <div className={`t-node leaf ${isSearching ? 'active' : ''}`}>Q3 Rev</div>
+                </div>
+              </div>
+            )}
+            
+            <div className={`db-base ${searchType}`}>
+               <div className="db-icon">{searchType === 'vector' ? '🔍' : '🌳'}</div>
+               <div className="db-lbl">{searchType === 'vector' ? 'Vector DB' : 'Tree Index'}</div>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {dbResult && (
+              <motion.div 
+                className="db-retrieved-chunk"
+                initial={{opacity:0, scale:0.8, y:20}} 
+                animate={{opacity:1, scale:1, y:0}}
+                style={{borderColor: dbResult.color}}
+              >
+                 <div className="dbr-type" style={{color: dbResult.color}}>{dbResult.icon} {dbResult.type}</div>
+                 <div className="dbr-chunk">{dbResult.chunk}</div>
+                 <div className="dbr-meta">
+                   <span className="dbr-match">{dbResult.match}</span>
+                 </div>
+                 <div className="dbr-issue">{dbResult.issue}</div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="rs-arrows">
+          <div className={`rs-flow-line ${dbResult && isSearching ? 'flowing' : ''}`} style={{borderColor: '#8b5cf6'}} />
+        </div>
+
+        {/* LLM Stage */}
+        <div className="rs-stage llm-stage">
+          <div className="stage-title">3. Generation (LLM)</div>
+          <div className="ai-brain-icon">🧠</div>
+          
+          <div className="chat-bubble ai" style={{minHeight: '60px'}}>
+             {queryObj.ans ? (
+               <span style={{color: searchType === 'vector' ? '#ef4444' : '#10b981'}}>
+                 {searchType === 'vector' ? '❌ Hallucination: ' : '✅ Factual: '}
+                 {queryObj.ans}
+               </span>
+             ) : (
+               <span style={{color: '#64748b'}}>{isSearching ? (dbResult ? 'Generating...' : 'Waiting for context...') : 'Ready for prompt.'}</span>
+             )}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════
+   OVERFITTING vs UNDERFITTING SECTION
+   ══════════════════════════════════════════════════════ */
+function OverUnderFitSection({ section, setSection }) {
+  const OVERFIT_SECTIONS = [
+    { id: 'overview', label: 'Overview', icon: '🎯' },
+    { id: 'simulation', label: 'Exam Simulator', icon: '🎮' },
+  ]
+  return (
+    <div className="tv-content">
+      <div className="tv-tabs">
+        {OVERFIT_SECTIONS.map(s => (
+          <button
+            key={s.id}
+            className={`tv-tab ${section === s.id ? 'active' : ''}`}
+            onClick={() => setSection(s.id)}
+          >
+            <span className="tv-tab-icon">{s.icon}</span> {s.label}
+          </button>
+        ))}
+      </div>
+      
+      <div className="tv-content-inner">
+        <AnimatePresence mode="wait">
+          {section === 'overview' && (
+            <motion.div key="ov" className="tv-section" {...fadeInOut}>
+              <div className="overview-hero">
+                <motion.div className="oh-card" style={{borderColor: '#94a3b8'}} {...cardAnim(0)}>
+                  <div className="oh-glow" style={{background: 'radial-gradient(circle at top right, rgba(148,163,184,0.3) 0%, transparent 70%)'}} />
+                  <div className="oh-icon">😴</div>
+                  <h2 style={{color: '#94a3b8'}}>Underfitting</h2>
+                  <p><strong>The Lazy Student:</strong> Didn't study enough. Fails both the practice test and the real exam.</p>
+                  <div className="oh-tags"><span className="oh-tag" style={{color: '#94a3b8', borderColor: '#94a3b8'}}>Too Simple</span></div>
+                </motion.div>
+
+                <motion.div className="oh-card" style={{borderColor: '#10b981', transform: 'scale(1.05)', zIndex: 10}} {...cardAnim(0.15)}>
+                  <div className="oh-glow" style={{background: 'radial-gradient(circle at top right, rgba(16,185,129,0.3) 0%, transparent 70%)'}} />
+                  <div className="oh-icon">🧑‍🎓</div>
+                  <h2 style={{color: '#10b981'}}>Good Fit</h2>
+                  <p><strong>The Smart Student:</strong> Understands the core concepts. Passes both practice and real exams.</p>
+                  <div className="oh-tags"><span className="oh-tag" style={{color: '#10b981', borderColor: '#10b981'}}>Generalizes Well</span></div>
+                </motion.div>
+                
+                <motion.div className="oh-card" style={{borderColor: '#ef4444'}} {...cardAnim(0.3)}>
+                  <div className="oh-glow" style={{background: 'radial-gradient(circle at top right, rgba(239,68,68,0.3) 0%, transparent 70%)'}} />
+                  <div className="oh-icon">🤯</div>
+                  <h2 style={{color: '#ef4444'}}>Overfitting</h2>
+                  <p><strong>The "Ratta Maar":</strong> Memorized the textbook word-for-word, but fails the surprise exam.</p>
+                  <div className="oh-tags"><span className="oh-tag" style={{color: '#ef4444', borderColor: '#ef4444'}}>Too Complex</span></div>
+                </motion.div>
+              </div>
+
+              <motion.div className="insight-box" {...cardAnim(0.45)}>
+                <div className="ib-icon">💡</div>
+                <div>
+                  <strong>The Goal:</strong> In Machine Learning, our goal is to find the "Good Fit" sweet spot where the model <strong>understands</strong> patterns instead of just memorizing the training data.
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+          {section === 'simulation' && (
+            <motion.div key="sim" className="tv-section" {...fadeInOut}>
+              <ExamSimulator />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+function ExamSimulator() {
+  const [studyTime, setStudyTime] = useState(50) // 0-100
+  const [isTesting, setIsTesting] = useState(false)
+
+  // Logic calculation
+  const getScores = (st) => {
+    // Training Score goes up somewhat linearly, caps at 100
+    const train = Math.min(100, Math.round((st / 80) * 100))
+    
+    // Test Score follows train until a sweet spot, then drops off due to overfitting
+    let test = train;
+    if (st > 60) {
+      test = Math.max(20, Math.round(75 - ((st - 60) * 1.8)));
+    }
+    if (st > 85) {
+      test = Math.max(10, Math.round(45 - ((st - 85) * 2)));
+    }
+
+    let status = 'Underfitting';
+    let icon = '😴';
+    let color = '#94a3b8';
+    let msg = "Model hasn't learned enough. It's failing both Training and Test data.";
+
+    if (st > 30 && st <= 75) {
+      status = 'Good Fit';
+      icon = '🧑‍🎓';
+      color = '#10b981';
+      msg = "Model understands the concepts! It generalizes well to New Test data.";
+    } else if (st > 75) {
+      status = 'Overfitting';
+      icon = '🤯';
+      color = '#ef4444';
+      msg = "Model memorized the Training data word-for-word, but fails completely on New Test data! (Ratta Maar)";
+    }
+
+    return { train, test, status, icon, color, msg };
+  }
+
+  const { train, test, status, icon, color, msg } = getScores(studyTime);
+
+  const handleTest = () => {
+    setIsTesting(true);
+    setTimeout(() => {
+      setIsTesting(false);
+    }, 1500)
+  }
+
+  return (
+    <div className="gamified-sim">
+      <div className="gs-header ouf">
+        <div className="gs-icon">📚</div>
+        <h3>The "Ratta Maar" Exam Simulator</h3>
+      </div>
+      
+      <div className="hs-body ouf-sim">
+         <div className="hs-controls">
+            <div className="hs-group">
+               <label>Study Time (Model Complexity): {studyTime}%</label>
+               <input type="range" min="0" max="100" value={studyTime} onChange={(e) => setStudyTime(Number(e.target.value))} className="gs-slider ouf" disabled={isTesting} />
+            </div>
+            
+            <div className="exam-status-card" style={{borderColor: color, background: `${color}15`}}>
+              <div className="esc-title" style={{color}}>{status}</div>
+              <div className="esc-msg">{msg}</div>
+            </div>
+
+            <button className={`hs-btn ouf-btn ${isTesting ? 'loading' : ''}`} onClick={handleTest} disabled={isTesting} style={{background: color}}>
+              {isTesting ? 'Taking Exam...' : 'Take the Final Exam'}
+            </button>
+         </div>
+         
+         <div className="hs-display ouf-display">
+            <div className="ouf-student-area">
+              <motion.div 
+                className="ouf-student" 
+                animate={{ scale: isTesting ? [1, 1.1, 1] : 1, rotate: isTesting ? [-5, 5, 0] : 0 }}
+                style={{ background: color, boxShadow: `0 0 20px ${color}50` }}
+              >
+                 <div className="oufs-emoji">{icon}</div>
+              </motion.div>
+              {studyTime > 75 && !isTesting && <div className="ouf-sweat">💧</div>}
+              {studyTime > 75 && !isTesting && <div className="ouf-sweat s2">💧</div>}
+              <div className="ouf-book">{isTesting ? '📝' : '📖'}</div>
+            </div>
+
+            <div className="ouf-scores">
+              <div className="score-col">
+                <div className="sc-val">{train}%</div>
+                <div className="sc-lbl">Practice Test<br/>(Training Data)</div>
+                <div className="sc-bar"><div className="sc-fill" style={{height: `${train}%`, background: '#3b82f6'}} /></div>
+              </div>
+              <div className="score-col">
+                <div className="sc-val">{isTesting ? '...' : `${test}%`}</div>
+                <div className="sc-lbl">Final Exam<br/>(New Test Data)</div>
+                <div className="sc-bar"><div className="sc-fill" style={{height: isTesting ? '0%' : `${test}%`, background: color}} /></div>
+              </div>
+            </div>
+         </div>
+      </div>
     </div>
   )
 }
